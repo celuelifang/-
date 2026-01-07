@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>决策立方 | 夫妻春节回家科学决策工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-red: #ff5252;
+            --light-red: #ff6b6b;
+            --dark-red: #e53935;
+            --deep-red: #c62828;
+            --gold: #ffd700;
+            --light-gold: #fff9c4;
+            --deep-gold: #ffab00;
+            --green: #4caf50;
+            --blue: #2196f3;
+            --purple: #9c27b0;
+            --pink: #e91e63;
+            --orange: #ff9800;
+            --cyan: #00acc1;
+            --light-bg: #fffaf5;
+            --card-bg: #ffffff;
+            --shadow: rgba(255, 82, 82, 0.2);
+            
+            /* 六个维度颜色定义 */
+            --dimension-color-1: #FF6B6B; /* 交通便利 - 红色 */
+            --dimension-color-2: #4ECDC4; /* 父母健康 - 青色 */
+            --dimension-color-3: #FFD166; /* 经济成本 - 黄色 */
+            --dimension-color-4: #06D6A0; /* 家庭活动 - 绿色 */
+            --dimension-color-5: #118AB2; /* 夫妻关系 - 蓝色 */
+            --dimension-color-6: #9D4EDD; /* 舒适程度 - 紫色 */
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans SC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fffaf5 0%, #fff5f5 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+        
+        /* 春节背景装饰 */
+        .festival-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 20%);
+        }
+        
+        /* 带福字的灯笼 */
+        .lantern {
+            display: block;
+            position: fixed;
+            width: 70px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--light-red) 100%);
+            border-radius: 50% 50% 40% 40%;
+            z-index: -1;
+            box-shadow: 0 10px 20px rgba(255, 82, 82, 0.3);
+            animation: swing 6s ease-in-out infinite;
+            overflow: hidden;
+        }
+        
+        .lantern:before {
+            content: "";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 18px;
+            background: var(--gold);
+            border-radius: 5px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .lantern:after {
+            content: "";
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 45px;
+            height: 20px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .lantern-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.8rem;
+            font-family: 'Ma Shan Zheng', cursive;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+        
+        .lantern-decoration {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid var(--gold);
+            border-radius: 50% 50% 40% 40%;
+            opacity: 0.3;
+        }
+        
+        .lantern-1 {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .lantern-2 {
+            top: 15%;
+            right: 8%;
+            animation-delay: 1s;
+        }
+        
+        .lantern-3 {
+            bottom: 20%;
+            left: 7%;
+            animation-delay: 2s;
+        }
+        
+        .lantern-4 {
+            bottom: 15%;
+            right: 5%;
+            animation-delay: 1.5s;
+        }
+        
+        @keyframes swing {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
+        }
+        
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 移动端优化头部 */
+        .header {
+            text-align: center;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px var(--shadow);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid var(--gold);
+        }
+        
+        .header h1 {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: 800;
+            line-height: 1.3;
+            padding: 0 10px;
+        }
+        
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            margin: 12px auto;
+            line-height: 1.5;
+            padding: 0 5px;
+        }
+        
+        /* 移动端优化装饰元素 */
+        .festival-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .decoration-item {
+            width: 50px;
+            height: 50px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-red);
+            font-size: 1.6rem;
+            font-family: 'Ma Shan Zheng', cursive;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        /* 移动端卡片优化 */
+        .card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 245, 0.98) 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(255, 82, 82, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-left: 6px solid var(--primary-red);
+            border-top: 1px solid rgba(255, 82, 82, 0.15);
+        }
+        
+        .card h2 {
+            color: var(--dark-red);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            padding-bottom: 12px;
+            font-weight: 700;
+        }
+        
+        .card h2:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary-red), transparent);
+        }
+        
+        /* 移动端优化决策选项布局 */
+        .compact-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .compact-option {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 248, 248, 0.95) 100%);
+            border-radius: 14px;
+            padding: 18px 12px;
+            text-align: center;
+            border: 2px solid var(--primary-red); /* 修改为红色边框 */
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .compact-option.selected {
+            border-color: var(--primary-red);
+            background: linear-gradient(135deg, rgba(255, 245, 245, 0.98) 0%, rgba(255, 240, 240, 0.98) 100%);
+            box-shadow: 0 8px 20px rgba(255, 82, 82, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .compact-option h3 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .compact-option .icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            height: 60px;
+            width: 60px;
+            line-height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 82, 82, 0.15);
+        }
+        
+        /* 选项评分卡片 */
+        .scoring-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 245, 0.98) 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(255, 82, 82, 0.15);
+            position: relative;
+            overflow: hidden;
+            border-left: 6px solid var(--cyan);
+            border-top: 1px solid rgba(255, 82, 82, 0.15);
+        }
+        
+        .scoring-card h2 {
+            color: var(--cyan);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            padding-bottom: 12px;
+            font-weight: 700;
+        }
+        
+        .scoring-card h2:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(to right, var(--cyan), transparent);
+        }
+        
+        .scoring-instruction {
+            background: rgba(0, 172, 193, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--cyan);
+        }
+        
+        .scoring-instruction h4 {
+            color: var(--cyan);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .scoring-instruction p {
+            color: #666;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        
+        /* 移动端优化的评分表格 */
+        .mobile-scoring-container {
+            margin-top: 20px;
+        }
+        
+        .dimension-card {
+            background: white;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-left: 5px solid;
+        }
+        
+        .dimension-header {
+            padding: 18px 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            color: #333;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 245, 245, 0.95) 100%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .dimension-header i {
+            font-size: 1.3rem;
+        }
+        
+        .dimension-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+            font-weight: normal;
+            display: block;
+        }
+        
+        .dimension-weight {
+            background: rgba(0, 0, 0, 0.08);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-left: auto;
+            color: #333;
+        }
+        
+        /* 移动端选项评分标题 */
+        .option-scores-title {
+            padding: 15px 20px 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #555;
+            background: #f9f9f9;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .option-scores-title .subtitle {
+            font-size: 0.85rem;
+            font-weight: normal;
+            color: #777;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .option-scores {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        @media (min-width: 768px) {
+            .option-scores {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .option-score-item {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .option-score-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .option-title i {
+            font-size: 1.1rem;
+        }
+        
+        .score-display-mobile {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--cyan), var(--gold));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+            margin: 0 auto 10px;
+        }
+        
+        .slider-container-mobile {
+            width: 100%;
+            padding: 0 5px;
+        }
+        
+        .score-slider-mobile {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #ff6b6b, #ffd700, #4caf50);
+            border-radius: 4px;
+            outline: none;
+            margin: 5px 0;
+        }
+        
+        .score-slider-mobile::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid var(--cyan);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+        
+        .score-buttons-mobile {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        
+        .score-btn-mobile {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--cyan);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            user-select: none;
+        }
+        
+        .score-btn-mobile:hover {
+            transform: scale(1.1);
+            background: #0097a7;
+        }
+        
+        .score-btn-mobile:active {
+            transform: scale(0.95);
+        }
+        
+        .score-btn-mobile.minus {
+            background: var(--orange);
+        }
+        
+        .score-btn-mobile.minus:hover {
+            background: #f57c00;
+        }
+        
+        .score-btn-mobile.plus {
+            background: var(--green);
+        }
+        
+        .score-btn-mobile.plus:hover {
+            background: #388e3c;
+        }
+        
+        /* 桌面端保留原始表格 */
+        .desktop-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, rgba(255, 245, 245, 0.95) 0%, rgba(255, 240, 240, 0.95) 100%);
+            padding: 15px;
+            -webkit-overflow-scrolling: touch;
+            display: none;
+        }
+        
+        .scoring-table {
+            min-width: 700px;
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .scoring-table th {
+            padding: 18px 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, var(--cyan) 0%, #0097a7 100%);
+            color: white;
+        }
+        
+        .scoring-table td {
+            padding: 15px 12px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        /* 六个维度使用不同颜色 */
+        .dimension-cell {
+            text-align: left;
+            padding-left: 20px;
+            font-weight: 700;
+            color: #333;
+            min-width: 180px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 245, 245, 0.95) 100%);
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 为每个维度设置不同的颜色边框和图标颜色 */
+        .dimension-cell[data-dimension="distance"] {
+            border-left: 5px solid var(--dimension-color-1);
+        }
+        
+        .dimension-cell[data-dimension="health"] {
+            border-left: 5px solid var(--dimension-color-2);
+        }
+        
+        .dimension-cell[data-dimension="cost"] {
+            border-left: 5px solid var(--dimension-color-3);
+        }
+        
+        .dimension-cell[data-dimension="family"] {
+            border-left: 5px solid var(--dimension-color-4);
+        }
+        
+        .dimension-cell[data-dimension="relationship"] {
+            border-left: 5px solid var(--dimension-color-5);
+        }
+        
+        .dimension-cell[data-dimension="comfort"] {
+            border-left: 5px solid var(--dimension-color-6);
+        }
+        
+        .dimension-cell .dimension-desc {
+            display: block;
+            font-weight: normal;
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+        
+        .score-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 100px;
+        }
+        
+        .score-display {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--cyan), var(--gold));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+        }
+        
+        .slider-container {
+            width: 100%;
+            padding: 0 5px;
+        }
+        
+        .score-slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #ff6b6b, #ffd700, #4caf50);
+            border-radius: 4px;
+            outline: none;
+            margin: 5px 0;
+        }
+        
+        .score-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid var(--cyan);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+        
+        .score-buttons {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .score-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--cyan);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            user-select: none;
+        }
+        
+        .score-btn:hover {
+            transform: scale(1.1);
+            background: #0097a7;
+        }
+        
+        .score-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .score-btn.minus {
+            background: var(--orange);
+        }
+        
+        .score-btn.minus:hover {
+            background: #f57c00;
+        }
+        
+        .score-btn.plus {
+            background: var(--green);
+        }
+        
+        .score-btn.plus:hover {
+            background: #388e3c;
+        }
+        
+        /* 紧凑型权重说明区域 */
+        .weight-guide {
+            background: linear-gradient(135deg, rgba(255, 253, 245, 0.98) 0%, rgba(255, 251, 235, 0.98) 100%);
+            border-left: 6px solid var(--orange);
+            padding: 25px 20px;
+            margin: 25px 0;
+            border-radius: 0 16px 16px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .weight-guide h3 {
+            color: var(--orange);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+        
+        .weight-guide p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .weight-grid-compact {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        @media (min-width: 768px) {
+            .weight-grid-compact {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .weight-item-compact {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .weight-item-compact:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+        }
+        
+        .weight-item-compact h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .weight-item-compact p {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+            flex-grow: 1;
+        }
+        
+        .weight-value-compact {
+            font-size: 1.2rem;
+            font-weight: 900;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            align-self: flex-end;
+        }
+        
+        /* 柱状图容器样式 */
+        .bar-chart-container {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 245, 0.98) 100%);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 82, 82, 0.15);
+            margin: 25px 0;
+        }
+        
+        .bar-chart-wrapper {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        
+        /* 移动端优化雷达图 */
+        .radar-container {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 245, 0.98) 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .radar-chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        
+        /* 移动端优化最终决策 */
+        .final-decision {
+            background: linear-gradient(135deg, rgba(255, 245, 245, 0.98) 0%, rgba(255, 240, 240, 0.98) 100%);
+            padding: 30px 20px;
+            border-radius: 16px;
+            margin-top: 30px;
+            text-align: center;
+            color: #333;
+            border: 1px solid rgba(255, 82, 82, 0.15);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(255, 82, 82, 0.2);
+        }
+        
+        .decision-text {
+            font-size: 2rem;
+            font-weight: 900;
+            margin: 25px 0;
+            color: var(--primary-red);
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
+            font-family: 'Ma Shan Zheng', cursive;
+            line-height: 1.3;
+        }
+        
+        /* 移动端优化按钮 */
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 40px;
+            padding-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 18px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 82, 82, 0.45);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--orange) 0%, #ff6f00 100%);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 152, 0, 0.45);
+        }
+        
+        /* 科学解释区域 */
+        .science-explanation {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 253, 245, 0.98) 100%);
+            border-left: 6px solid var(--cyan);
+            padding: 25px 20px;
+            margin-bottom: 25px;
+            border-radius: 0 16px 16px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .science-explanation h3 {
+            color: #00838f;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+        
+        .science-explanation p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        /* 移动端优化页脚 */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #666;
+            font-size: 0.9rem;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 82, 82, 0.25);
+            position: relative;
+            padding-bottom: max(20px, env(safe-area-inset-bottom, 0));
+        }
+        
+        /* 移动端通知提示 */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--green) 0%, #2e7d32 100%);
+            color: white;
+            padding: 18px 20px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            text-align: center;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .loading-spinner {
+            border: 6px solid rgba(255, 245, 245, 0.8);
+            border-top: 6px solid var(--primary-red);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* 显示/隐藏控制 */
+        .mobile-only {
+            display: block;
+        }
+        
+        .desktop-only {
+            display: none;
+        }
+        
+        @media (min-width: 1025px) {
+            .mobile-only {
+                display: none;
+            }
+            
+            .desktop-only {
+                display: block;
+            }
+            
+            .desktop-table-container {
+                display: block;
+            }
+        }
+        
+        /* 触摸优化 */
+        @media (hover: none) and (pointer: coarse) {
+            .compact-option {
+                padding: 16px 10px;
+                min-height: 140px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            
+            .btn {
+                min-height: 55px;
+            }
+            
+            .score-btn-mobile {
+                width: 36px;
+                height: 36px;
+                font-size: 1.3rem;
+            }
+            
+            .score-display-mobile {
+                width: 50px;
+                height: 50px;
+                font-size: 1.4rem;
+            }
+            
+            .score-slider-mobile::-webkit-slider-thumb {
+                width: 24px;
+                height: 24px;
+            }
+        }
+        
+        /* 平板设备优化 */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .container {
+                max-width: 90%;
+                padding: 20px;
+            }
+            
+            .compact-options {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .decision-text {
+                font-size: 2.5rem;
+            }
+            
+            .buttons {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 20px;
+            }
+            
+            .btn {
+                width: auto;
+                min-width: 250px;
+                flex: 1;
+                max-width: 300px;
+            }
+            
+            .bar-chart-wrapper {
+                height: 450px;
+            }
+        }
+        
+        /* 桌面设备优化 */
+        @media (min-width: 1025px) {
+            .container {
+                max-width: 1200px;
+                padding: 30px;
+            }
+            
+            .compact-options {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+            
+            .header {
+                padding: 40px;
+                border-radius: 20px;
+                margin-bottom: 40px;
+            }
+            
+            .header h1 {
+                font-size: 2.8rem;
+            }
+            
+            .header p {
+                font-size: 1.3rem;
+            }
+            
+            .decision-text {
+                font-size: 3.2rem;
+            }
+            
+            .buttons {
+                flex-direction: row;
+                justify-content: center;
+                gap: 35px;
+            }
+            
+            .btn {
+                width: auto;
+                min-width: 280px;
+            }
+            
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 35px rgba(255, 82, 82, 0.2);
+            }
+            
+            .compact-option:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            }
+            
+            .bar-chart-wrapper {
+                height: 450px;
+            }
+        }
+        
+        /* 动画关键帧 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            33% { transform: translateY(-8px) rotate(3deg); }
+            66% { transform: translateY(-4px) rotate(-3deg); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 春节背景装饰 -->
+    <div class="festival-bg"></div>
+    
+    <!-- 带福字的灯笼 -->
+    <div class="lantern lantern-1">
+        <div class="lantern-decoration"></div>
+        <div class="lantern-text">福</div>
+    </div>
+    <div class="lantern lantern-2">
+        <div class="lantern-decoration"></div>
+        <div class="lantern-text">春</div>
+    </div>
+    <div class="lantern lantern-3">
+        <div class="lantern-decoration"></div>
+        <div class="lantern-text">吉</div>
+    </div>
+    <div class="lantern lantern-4">
+        <div class="lantern-decoration"></div>
+        <div class="lantern-text">祥</div>
+    </div>
+    
+    <div class="container">
+        <!-- 喜庆春节主题头部 -->
+        <div class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-cube"></i> 决策立方 | 春节回家科学决策工具</h1>
+                <p>基于多维度数据的科学决策，帮助夫妻双方做出理性选择，让春节团聚更美满</p>
+                
+                <!-- 福春吉装饰 -->
+                <div class="festival-decoration">
+                    <div class="decoration-item">福</div>
+                    <div class="decoration-item">春</div>
+                    <div class="decoration-item">吉</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 科学决策原理 -->
+        <div class="science-explanation">
+            <h3><i class="fas fa-flask"></i> 决策原理</h3>
+            <p>本工具采用加权评分系统。您只需要为每个选项在各个维度上评分（1-10分），系统会自动考虑维度的重要性并进行计算。分数越高，表示该选项在该维度上表现越好。</p>
+        </div>
+        
+        <!-- 紧凑型决策选项 - 四个选项都用红色边框 -->
+        <div class="card">
+            <h2><i class="fas fa-home"></i> 决策选项</h2>
+            <div class="compact-options">
+                <div class="compact-option selected" id="option-husband" data-option="husband">
+                    <div class="icon" style="color: var(--blue);">
+                        <i class="fas fa-male"></i>
+                    </div>
+                    <h3>回男方家</h3>
+                    <p>前往丈夫父母家</p>
+                </div>
+                
+                <div class="compact-option" id="option-wife" data-option="wife">
+                    <div class="icon" style="color: var(--pink);">
+                        <i class="fas fa-female"></i>
+                    </div>
+                    <h3>回女方家</h3>
+                    <p>前往妻子父母家</p>
+                </div>
+                
+                <div class="compact-option" id="option-separate" data-option="separate">
+                    <div class="icon" style="color: var(--purple);">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <h3>各自回家</h3>
+                    <p>夫妻分别回家</p>
+                </div>
+                
+                <div class="compact-option" id="option-alternative" data-option="alternative">
+                    <div class="icon" style="color: var(--green);">
+                        <i class="fas fa-plane"></i>
+                    </div>
+                    <h3>创新方案</h3>
+                    <p>接父母或旅游</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 选项评分 -->
+        <div class="scoring-card">
+            <h2><i class="fas fa-calculator"></i> 选项评分</h2>
+            
+            <div class="scoring-instruction">
+                <h4><i class="fas fa-info-circle"></i> 评分说明</h4>
+                <p><strong>请为每个选项在以下六个维度上分别评分（1-10分）：</strong></p>
+                <p style="margin-top: 15px;">针对每个选项（回男方家、回女方家、各自回家、创新方案），在下面的六个维度上分别评分（1-10分），分数越高表示该选项在该维度上表现越好。</p>
+            </div>
+            
+            <!-- 移动端评分界面 -->
+            <div class="mobile-scoring-container mobile-only">
+                <div class="option-scores-title" style="margin-bottom: 20px; padding: 15px; background: rgba(0, 172, 193, 0.1); border-radius: 10px;">
+                    <div><i class="fas fa-star"></i> 请为四个选项在以下六个维度上评分</div>
+                    <span class="subtitle" style="display: block; margin-top: 8px;">
+                        每个维度都要为四个选项分别评分（1-10分）
+                    </span>
+                </div>
+                <div id="mobileScoringContainer"></div>
+            </div>
+            
+            <!-- 桌面端评分表格 -->
+            <div class="desktop-table-container desktop-only">
+                <div class="option-scores-title" style="margin-bottom: 20px; padding: 15px; background: rgba(0, 172, 193, 0.1); border-radius: 10px;">
+                    <div><i class="fas fa-star"></i> 请为四个选项在以下六个维度上评分（1-10分）</div>
+                    <span class="subtitle" style="display: block; margin-top: 8px;">
+                        每个维度都要为四个选项分别评分，分数越高表示该选项在该维度上表现越好
+                    </span>
+                </div>
+                <table class="scoring-table" id="scoringTable">
+                    <thead>
+                        <tr>
+                            <th>决策维度</th>
+                            <th style="color: var(--blue);">回男方家</th>
+                            <th style="color: var(--pink);">回女方家</th>
+                            <th style="color: var(--purple);">各自回家</th>
+                            <th style="color: var(--green);">创新方案</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scoringTableBody">
+                        <!-- 评分行将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 紧凑型权重说明 -->
+        <div class="weight-guide">
+            <h3><i class="fas fa-balance-scale"></i> 权重说明</h3>
+            <p>以下六个决策维度的重要性不同，权重越高表示该维度在决策中越重要：</p>
+            
+            <div class="weight-grid-compact">
+                <div class="weight-item-compact" style="border-left-color: var(--dimension-color-1);">
+                    <h4><i class="fas fa-road" style="color: var(--dimension-color-1);"></i> 交通便利</h4>
+                    <p>双方家庭的距离和交通是否便利</p>
+                    <div class="weight-value-compact" style="color: var(--dimension-color-1);">权重: 1.2</div>
+                </div>
+                
+                <div class="weight-item-compact" style="border-left-color: var(--dimension-color-2);">
+                    <h4><i class="fas fa-heartbeat" style="color: var(--dimension-color-2);"></i> 父母健康</h4>
+                    <p>双方父母的健康状况和照顾需求</p>
+                    <div class="weight-value-compact" style="color: var(--dimension-color-2);">权重: 1.5</div>
+                </div>
+                
+                <div class="weight-item-compact" style="border-left-color: var(--dimension-color-3);">
+                    <h4><i class="fas fa-money-bill-wave" style="color: var(--dimension-color-3);"></i> 经济成本</h4>
+                    <p>往返交通、礼品等总花费</p>
+                    <div class="weight-value-compact" style="color: var(--dimension-color-3);">权重: 1.0</div>
+                </div>
+                
+                <div class="weight-item-compact" style="border-left-color: var(--dimension-color-4);">
+                    <h4><i class="fas fa-users" style="color: var(--dimension-color-4);"></i> 家庭活动</h4>
+                    <p>是否有重要家庭聚会或活动</p>
+                    <div class="weight-value-compact" style="color: var(--dimension-color-4);">权重: 1.3</div>
+                </div>
+                
+                <div class="weight-item-compact" style="border-left-color: var(--dimension-color-5);">
+                    <h4><i class="fas fa-heart" style="color: var(--dimension-color-5);"></i> 夫妻关系</h4>
+                    <p>对夫妻感情的影响程度</p>
+                    <div class="weight-value-compact" style="color: var(--dimension-color-5);">权重: 1.4</div>
+                </div>
+                
+                <div class="weight-item-compact" style="border-left-color: var(--dimension-color-6);">
+                    <h4><i class="fas fa-home" style="color: var(--dimension-color-6);"></i> 舒适程度</h4>
+                    <p>住宿条件、气候适应等舒适度</p>
+                    <div class="weight-value-compact" style="color: var(--dimension-color-6);">权重: 1.1</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 雷达图对比 -->
+        <div class="radar-container">
+            <h2><i class="fas fa-chart-radar"></i> 选项多维对比雷达图</h2>
+            <div class="radar-chart-container">
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- 决策结果分析 -->
+        <div class="card results-section">
+            <h2><i class="fas fa-chart-bar"></i> 决策结果分析</h2>
+            
+            <!-- 加载动画 -->
+            <div class="loading" id="loadingResults">
+                <div class="loading-spinner"></div>
+                <p style="font-size: 1rem; color: #666;">正在计算决策结果...</p>
+            </div>
+            
+            <!-- 柱状图容器 -->
+            <div class="bar-chart-container" id="bar-chart-container" style="display: none;">
+                <h3><i class="fas fa-chart-bar"></i> 选项综合评分对比</h3>
+                <div class="bar-chart-wrapper">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- 最终决策建议 -->
+            <div class="final-decision" id="final-decision">
+                <h2><i class="fas fa-trophy"></i> 科学决策建议</h2>
+                <p style="font-size: 1rem;">请完成上方所有选项的评分，然后点击"计算决策结果"按钮</p>
+            </div>
+        </div>
+        
+        <!-- 按钮区域 -->
+        <div class="buttons">
+            <button class="btn btn-primary" id="calculate-btn">
+                <i class="fas fa-calculator"></i> 计算决策结果
+            </button>
+            <button class="btn btn-secondary" id="reset-btn">
+                <i class="fas fa-redo"></i> 重置所有评分
+            </button>
+        </div>
+        
+        <!-- 页脚 -->
+        <div class="footer">
+            <p><strong>决策立方 | 科学辅助决策工具</strong></p>
+            <p>基于加权评分系统 | 所有决策建议仅供参考，请结合实际情况综合考虑</p>
+            <p>© 2026 决策立方 | 春节团圆，科学决策</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 决策维度和描述
+        const dimensions = [
+            { 
+                id: 'distance', 
+                name: '交通便利', 
+                desc: '双方家庭的距离和交通是否便利',
+                icon: 'road',
+                weight: 1.2,
+                color: 'var(--dimension-color-1)'
+            },
+            { 
+                id: 'health', 
+                name: '父母健康', 
+                desc: '双方父母的健康状况和照顾需求',
+                icon: 'heartbeat',
+                weight: 1.5,
+                color: 'var(--dimension-color-2)'
+            },
+            { 
+                id: 'cost', 
+                name: '经济成本', 
+                desc: '往返交通、礼品等总花费',
+                icon: 'money-bill-wave',
+                weight: 1.0,
+                color: 'var(--dimension-color-3)'
+            },
+            { 
+                id: 'family', 
+                name: '家庭活动', 
+                desc: '是否有重要家庭聚会或活动',
+                icon: 'users',
+                weight: 1.3,
+                color: 'var(--dimension-color-4)'
+            },
+            { 
+                id: 'relationship', 
+                name: '夫妻关系', 
+                desc: '对夫妻感情的影响程度',
+                icon: 'heart',
+                weight: 1.4,
+                color: 'var(--dimension-color-5)'
+            },
+            { 
+                id: 'comfort', 
+                name: '舒适程度', 
+                desc: '住宿条件、气候适应等舒适度',
+                icon: 'home',
+                weight: 1.1,
+                color: 'var(--dimension-color-6)'
+            }
+        ];
+
+        // 决策选项
+        const options = [
+            { id: 'husband', name: '回男方家', icon: 'fas fa-male', color: '#2196f3', shortName: '男方家' },
+            { id: 'wife', name: '回女方家', icon: 'fas fa-female', color: '#e91e63', shortName: '女方家' },
+            { id: 'separate', name: '各自回家', icon: 'fas fa-user-friends', color: '#9c27b0', shortName: '各自回' },
+            { id: 'alternative', name: '创新方案', icon: 'fas fa-plane', color: '#4caf50', shortName: '创新方案' }
+        ];
+
+        // 存储分数的数据结构
+        let scores = {};
+        let radarChart = null;
+        let barChart = null;
+        let decisionResults = null;
+        
+        // 初始化数据
+        function initializeData() {
+            dimensions.forEach(dim => {
+                scores[dim.id] = {};
+                options.forEach(opt => {
+                    let defaultScore = 5;
+                    if (dim.id === 'distance') {
+                        if (opt.id === 'husband') defaultScore = 7;
+                        if (opt.id === 'wife') defaultScore = 6;
+                        if (opt.id === 'alternative') defaultScore = 8;
+                    } else if (dim.id === 'health') {
+                        if (opt.id === 'husband') defaultScore = 6;
+                        if (opt.id === 'wife') defaultScore = 7;
+                        if (opt.id === 'alternative') defaultScore = 8;
+                    } else if (dim.id === 'cost') {
+                        if (opt.id === 'separate') defaultScore = 3;
+                        if (opt.id === 'alternative') defaultScore = 4;
+                    } else if (dim.id === 'family') {
+                        if (opt.id === 'husband') defaultScore = 7;
+                        if (opt.id === 'wife') defaultScore = 6;
+                    } else if (dim.id === 'relationship') {
+                        if (opt.id === 'separate') defaultScore = 3;
+                        if (opt.id === 'alternative') defaultScore = 8;
+                    } else if (dim.id === 'comfort') {
+                        if (opt.id === 'alternative') defaultScore = 9;
+                        if (opt.id === 'husband' || opt.id === 'wife') defaultScore = 6;
+                    }
+                    
+                    scores[dim.id][opt.id] = defaultScore;
+                });
+            });
+        }
+        
+        // 渲染移动端评分界面
+        function renderMobileScoring() {
+            const container = document.getElementById('mobileScoringContainer');
+            container.innerHTML = '';
+            
+            dimensions.forEach((dim, index) => {
+                const dimensionCard = document.createElement('div');
+                dimensionCard.className = 'dimension-card';
+                
+                // 根据维度ID设置边框颜色
+                let borderColor = '';
+                let iconColor = '';
+                switch(dim.id) {
+                    case 'distance': 
+                        borderColor = 'var(--dimension-color-1)';
+                        iconColor = 'var(--dimension-color-1)';
+                        break;
+                    case 'health': 
+                        borderColor = 'var(--dimension-color-2)';
+                        iconColor = 'var(--dimension-color-2)';
+                        break;
+                    case 'cost': 
+                        borderColor = 'var(--dimension-color-3)';
+                        iconColor = 'var(--dimension-color-3)';
+                        break;
+                    case 'family': 
+                        borderColor = 'var(--dimension-color-4)';
+                        iconColor = 'var(--dimension-color-4)';
+                        break;
+                    case 'relationship': 
+                        borderColor = 'var(--dimension-color-5)';
+                        iconColor = 'var(--dimension-color-5)';
+                        break;
+                    case 'comfort': 
+                        borderColor = 'var(--dimension-color-6)';
+                        iconColor = 'var(--dimension-color-6)';
+                        break;
+                }
+                dimensionCard.style.borderLeftColor = borderColor;
+                
+                // 维度标题，显示维度序号和名称
+                const header = document.createElement('div');
+                header.className = 'dimension-header';
+                header.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px; width: 100%;">
+                        <div style="background: ${iconColor}; color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                            ${index + 1}
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-size: 1.2rem; display: flex; align-items: center; gap: 10px; color: #333;">
+                                <i class="fas fa-${dim.icon}" style="color: ${iconColor}"></i>
+                                <span style="font-weight: 700;">${dim.name}</span>
+                            </div>
+                            <span class="dimension-desc">${dim.desc}</span>
+                        </div>
+                    </div>
+                    <div class="dimension-weight" style="background: ${iconColor}; color: white;">权重: ${dim.weight}</div>
+                `;
+                
+                dimensionCard.appendChild(header);
+                
+                // 添加选项评分标题
+                const scoresTitle = document.createElement('div');
+                scoresTitle.className = 'option-scores-title';
+                scoresTitle.innerHTML = `
+                    <div><i class="fas fa-star"></i> 为四个选项在"${dim.name}"维度评分</div>
+                    <span class="subtitle">请为四个选项在"${dim.name}"维度上分别评分 (1-10分)</span>
+                `;
+                dimensionCard.appendChild(scoresTitle);
+                
+                const optionScores = document.createElement('div');
+                optionScores.className = 'option-scores';
+                
+                options.forEach(opt => {
+                    const score = scores[dim.id][opt.id];
+                    const optionItem = document.createElement('div');
+                    optionItem.className = 'option-score-item';
+                    
+                    optionItem.innerHTML = `
+                        <div class="option-title">
+                            <i class="${opt.icon}" style="color:${opt.color}"></i>
+                            <span>${opt.shortName}</span>
+                        </div>
+                        <div class="score-display-mobile" id="mobile-score-display-${dim.id}-${opt.id}">
+                            ${score}
+                        </div>
+                        <div class="slider-container-mobile">
+                            <input type="range" min="1" max="10" value="${score}" 
+                                   class="score-slider-mobile" 
+                                   id="mobile-score-slider-${dim.id}-${opt.id}"
+                                   data-dim="${dim.id}"
+                                   data-opt="${opt.id}">
+                        </div>
+                        <div class="score-buttons-mobile">
+                            <button class="score-btn-mobile minus" 
+                                    data-dim="${dim.id}" 
+                                    data-opt="${opt.id}"
+                                    data-action="decrease">-</button>
+                            <button class="score-btn-mobile plus" 
+                                    data-dim="${dim.id}" 
+                                    data-opt="${opt.id}"
+                                    data-action="increase">+</button>
+                        </div>
+                    `;
+                    
+                    optionScores.appendChild(optionItem);
+                });
+                
+                dimensionCard.appendChild(optionScores);
+                container.appendChild(dimensionCard);
+            });
+            
+            bindMobileScoreControls();
+        }
+        
+        // 绑定移动端评分控件事件
+        function bindMobileScoreControls() {
+            // 绑定滑块事件
+            document.querySelectorAll('.score-slider-mobile').forEach(slider => {
+                slider.addEventListener('input', function() {
+                    const dimId = this.getAttribute('data-dim');
+                    const optId = this.getAttribute('data-opt');
+                    const value = parseInt(this.value);
+                    
+                    scores[dimId][optId] = value;
+                    
+                    const display = document.getElementById(`mobile-score-display-${dimId}-${optId}`);
+                    const desktopDisplay = document.getElementById(`score-display-${dimId}-${optId}`);
+                    display.textContent = value;
+                    if (desktopDisplay) desktopDisplay.textContent = value;
+                    
+                    updateRadarChart();
+                });
+                
+                slider.addEventListener('change', function() {
+                    const dimId = this.getAttribute('data-dim');
+                    const optId = this.getAttribute('data-opt');
+                    const value = parseInt(this.value);
+                    
+                    scores[dimId][optId] = value;
+                    
+                    const display = document.getElementById(`mobile-score-display-${dimId}-${optId}`);
+                    const desktopDisplay = document.getElementById(`score-display-${dimId}-${optId}`);
+                    display.textContent = value;
+                    if (desktopDisplay) desktopDisplay.textContent = value;
+                    
+                    updateRadarChart();
+                    
+                    if (window.navigator.vibrate) {
+                        window.navigator.vibrate(20);
+                    }
+                });
+            });
+            
+            // 绑定加减按钮事件
+            document.querySelectorAll('.score-btn-mobile').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dimId = this.getAttribute('data-dim');
+                    const optId = this.getAttribute('data-opt');
+                    const action = this.getAttribute('data-action');
+                    
+                    let currentScore = scores[dimId][optId];
+                    
+                    if (action === 'increase' && currentScore < 10) {
+                        currentScore++;
+                    } else if (action === 'decrease' && currentScore > 1) {
+                        currentScore--;
+                    } else {
+                        return;
+                    }
+                    
+                    scores[dimId][optId] = currentScore;
+                    
+                    // 更新移动端滑块和显示
+                    const mobileSlider = document.getElementById(`mobile-score-slider-${dimId}-${optId}`);
+                    const mobileDisplay = document.getElementById(`mobile-score-display-${dimId}-${optId}`);
+                    
+                    if (mobileSlider) mobileSlider.value = currentScore;
+                    if (mobileDisplay) mobileDisplay.textContent = currentScore;
+                    
+                    // 更新桌面端滑块和显示
+                    const desktopSlider = document.getElementById(`score-slider-${dimId}-${optId}`);
+                    const desktopDisplay = document.getElementById(`score-display-${dimId}-${optId}`);
+                    
+                    if (desktopSlider) desktopSlider.value = currentScore;
+                    if (desktopDisplay) desktopDisplay.textContent = currentScore;
+                    
+                    updateRadarChart();
+                    
+                    if (window.navigator.vibrate) {
+                        window.navigator.vibrate(20);
+                    }
+                });
+            });
+        }
+        
+        // 渲染桌面端评分表格
+        function renderDesktopScoringTable() {
+            const container = document.getElementById('scoringTableBody');
+            container.innerHTML = '';
+            
+            dimensions.forEach((dim, index) => {
+                const row = document.createElement('tr');
+                
+                const dimensionCell = document.createElement('td');
+                dimensionCell.className = 'dimension-cell';
+                dimensionCell.setAttribute('data-dimension', dim.id);
+                
+                // 根据维度设置图标颜色
+                let iconColor = '';
+                switch(dim.id) {
+                    case 'distance': iconColor = 'var(--dimension-color-1)'; break;
+                    case 'health': iconColor = 'var(--dimension-color-2)'; break;
+                    case 'cost': iconColor = 'var(--dimension-color-3)'; break;
+                    case 'family': iconColor = 'var(--dimension-color-4)'; break;
+                    case 'relationship': iconColor = 'var(--dimension-color-5)'; break;
+                    case 'comfort': iconColor = 'var(--dimension-color-6)'; break;
+                }
+                
+                dimensionCell.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="background: ${iconColor}; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                            ${index + 1}
+                        </div>
+                        <div>
+                            <div style="color: #333; font-weight: 700;">
+                                <i class="fas fa-${dim.icon}" style="color: ${iconColor}"></i> ${dim.name}
+                            </div>
+                            <span class="dimension-desc">${dim.desc} (权重: ${dim.weight})</span>
+                        </div>
+                    </div>
+                `;
+                row.appendChild(dimensionCell);
+                
+                options.forEach(opt => {
+                    const score = scores[dim.id][opt.id];
+                    const scoreCell = document.createElement('td');
+                    scoreCell.className = 'score-cell';
+                    
+                    scoreCell.innerHTML = `
+                        <div class="score-control">
+                            <div class="score-display" id="score-display-${dim.id}-${opt.id}">
+                                ${score}
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="1" max="10" value="${score}" 
+                                       class="score-slider" 
+                                       id="score-slider-${dim.id}-${opt.id}"
+                                       data-dim="${dim.id}"
+                                       data-opt="${opt.id}">
+                            </div>
+                            <div class="score-buttons">
+                                <button class="score-btn minus" 
+                                        data-dim="${dim.id}" 
+                                        data-opt="${opt.id}"
+                                        data-action="decrease">-</button>
+                                <button class="score-btn plus" 
+                                        data-dim="${dim.id}" 
+                                        data-opt="${opt.id}"
+                                        data-action="increase">+</button>
+                            </div>
+                        </div>
+                    `;
+                    row.appendChild(scoreCell);
+                });
+                
+                container.appendChild(row);
+            });
+            
+            bindDesktopScoreControls();
+        }
+        
+        // 绑定桌面端评分控件事件
+        function bindDesktopScoreControls() {
+            // 绑定滑块事件
+            document.querySelectorAll('.score-slider').forEach(slider => {
+                slider.addEventListener('input', function() {
+                    const dimId = this.getAttribute('data-dim');
+                    const optId = this.getAttribute('data-opt');
+                    const value = parseInt(this.value);
+                    
+                    scores[dimId][optId] = value;
+                    
+                    const display = document.getElementById(`score-display-${dimId}-${opt.id}`);
+                    const mobileDisplay = document.getElementById(`mobile-score-display-${dimId}-${opt.id}`);
+                    display.textContent = value;
+                    if (mobileDisplay) mobileDisplay.textContent = value;
+                    
+                    updateRadarChart();
+                });
+                
+                slider.addEventListener('change', function() {
+                    const dimId = this.getAttribute('data-dim');
+                    const optId = this.getAttribute('data-opt');
+                    const value = parseInt(this.value);
+                    
+                    scores[dimId][optId] = value;
+                    
+                    const display = document.getElementById(`score-display-${dimId}-${opt.id}`);
+                    const mobileDisplay = document.getElementById(`mobile-score-display-${dimId}-${opt.id}`);
+                    display.textContent = value;
+                    if (mobileDisplay) mobileDisplay.textContent = value;
+                    
+                    updateRadarChart();
+                });
+            });
+            
+            // 绑定加减按钮事件
+            document.querySelectorAll('.score-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dimId = this.getAttribute('data-dim');
+                    const optId = this.getAttribute('data-opt');
+                    const action = this.getAttribute('data-action');
+                    
+                    let currentScore = scores[dimId][optId];
+                    
+                    if (action === 'increase' && currentScore < 10) {
+                        currentScore++;
+                    } else if (action === 'decrease' && currentScore > 1) {
+                        currentScore--;
+                    } else {
+                        return;
+                    }
+                    
+                    scores[dimId][optId] = currentScore;
+                    
+                    // 更新桌面端滑块和显示
+                    const desktopSlider = document.getElementById(`score-slider-${dimId}-${optId}`);
+                    const desktopDisplay = document.getElementById(`score-display-${dimId}-${optId}`);
+                    
+                    if (desktopSlider) desktopSlider.value = currentScore;
+                    if (desktopDisplay) desktopDisplay.textContent = currentScore;
+                    
+                    // 更新移动端滑块和显示
+                    const mobileSlider = document.getElementById(`mobile-score-slider-${dimId}-${optId}`);
+                    const mobileDisplay = document.getElementById(`mobile-score-display-${dimId}-${optId}`);
+                    
+                    if (mobileSlider) mobileSlider.value = currentScore;
+                    if (mobileDisplay) mobileDisplay.textContent = currentScore;
+                    
+                    updateRadarChart();
+                });
+            });
+        }
+        
+        // 初始化雷达图
+        function initRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            const dimensionLabels = dimensions.map(d => d.name);
+            
+            const createGradientFill = (ctx, color, alpha) => {
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, hexToRgba(color, alpha + 0.1));
+                gradient.addColorStop(1, hexToRgba(color, alpha - 0.05));
+                return gradient;
+            };
+            
+            const datasets = options.map(opt => {
+                const data = dimensions.map(dim => scores[dim.id][opt.id]);
+                return {
+                    label: opt.name,
+                    data: data,
+                    backgroundColor: createGradientFill(ctx, opt.color, 0.25),
+                    borderColor: opt.color,
+                    borderWidth: 3,
+                    pointBackgroundColor: opt.color,
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6,
+                    pointHoverRadius: 10,
+                    fill: true
+                };
+            });
+            
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: dimensionLabels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(255, 82, 82, 0.25)',
+                                lineWidth: 1.5
+                            },
+                            grid: {
+                                color: 'rgba(255, 82, 82, 0.2)',
+                                circular: true
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 11 : 13,
+                                    family: "'Noto Sans SC', sans-serif",
+                                    weight: '600'
+                                },
+                                color: '#555',
+                                padding: 15
+                            },
+                            ticks: {
+                                display: true,
+                                stepSize: 2,
+                                backdropColor: 'rgba(255, 255, 255, 0.5)',
+                                font: {
+                                    size: window.innerWidth < 768 ? 10 : 12,
+                                    weight: '600'
+                                },
+                                color: '#666',
+                                z: 10
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            backgroundColor: 'rgba(255, 245, 245, 0.4)'
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 12 : 14,
+                                    family: "'Noto Sans SC', sans-serif",
+                                    weight: '600'
+                                },
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                            titleFont: {
+                                size: 13,
+                                family: "'Noto Sans SC', sans-serif",
+                                weight: '600'
+                            },
+                            bodyFont: {
+                                size: 12,
+                                family: "'Noto Sans SC', sans-serif"
+                            },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw}分`;
+                                }
+                            }
+                        }
+                    },
+                    elements: {
+                        line: {
+                            tension: 0.3
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化柱状图
+        function initBarChart() {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            
+            // 设置柱状图的渐变颜色
+            const createGradient = (ctx, color) => {
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, hexToRgba(color, 0.9));
+                gradient.addColorStop(1, hexToRgba(color, 0.5));
+                return gradient;
+            };
+            
+            barChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: options.map(opt => opt.shortName),
+                    datasets: [{
+                        label: '综合评分',
+                        data: options.map(opt => 0), // 初始为0，计算后更新
+                        backgroundColor: options.map(opt => createGradient(ctx, opt.color)),
+                        borderColor: options.map(opt => opt.color),
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '综合评分（分）',
+                                font: {
+                                    size: window.innerWidth < 768 ? 12 : 14,
+                                    family: "'Noto Sans SC', sans-serif",
+                                    weight: '600'
+                                },
+                                color: '#555'
+                            },
+                            grid: {
+                                color: 'rgba(255, 82, 82, 0.2)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 11 : 13,
+                                    family: "'Noto Sans SC', sans-serif"
+                                },
+                                color: '#666',
+                                stepSize: 10,
+                                callback: function(value) {
+                                    return value + '分';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 12 : 15,
+                                    family: "'Noto Sans SC', sans-serif",
+                                    weight: '600'
+                                },
+                                color: '#333'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                            titleFont: {
+                                size: 13,
+                                family: "'Noto Sans SC', sans-serif",
+                                weight: '600'
+                            },
+                            bodyFont: {
+                                size: 12,
+                                family: "'Noto Sans SC', sans-serif"
+                            },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const index = tooltipItems[0].dataIndex;
+                                    return options[index].name;
+                                },
+                                label: function(context) {
+                                    return `综合评分: ${context.raw.toFixed(1)}分`;
+                                },
+                                afterLabel: function(context) {
+                                    const index = context.dataIndex;
+                                    if (decisionResults && decisionResults[options[index].id]) {
+                                        const result = decisionResults[options[index].id];
+                                        return `加权总分: ${result.weightedScore.toFixed(1)}分`;
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+        
+        // 更新雷达图数据
+        function updateRadarChart() {
+            if (!radarChart) return;
+            
+            options.forEach((opt, index) => {
+                const data = dimensions.map(dim => scores[dim.id][opt.id]);
+                radarChart.data.datasets[index].data = data;
+            });
+            
+            radarChart.update();
+        }
+        
+        // 更新柱状图数据
+        function updateBarChart() {
+            if (!barChart) return;
+            
+            options.forEach((opt, index) => {
+                if (decisionResults && decisionResults[opt.id]) {
+                    barChart.data.datasets[0].data[index] = decisionResults[opt.id].totalScore;
+                }
+            });
+            
+            barChart.update();
+        }
+        
+        // 将十六进制颜色转换为RGBA
+        function hexToRgba(hex, alpha) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+        
+        // 计算加权分数
+        function calculateWeightedScores() {
+            const results = {};
+            
+            options.forEach(opt => {
+                results[opt.id] = {
+                    name: opt.name,
+                    icon: opt.icon,
+                    color: opt.color,
+                    shortName: opt.shortName,
+                    totalScore: 0,
+                    weightedScore: 0,
+                    details: []
+                };
+            });
+            
+            options.forEach(opt => {
+                let totalWeightedScore = 0;
+                let totalWeight = 0;
+                
+                dimensions.forEach(dim => {
+                    const weight = dim.weight;
+                    const score = scores[dim.id][opt.id];
+                    const weightedScore = weight * score;
+                    
+                    totalWeightedScore += weightedScore;
+                    totalWeight += weight;
+                    
+                    results[opt.id].details.push({
+                        dimension: dim.name,
+                        weight: weight.toFixed(1),
+                        score: score,
+                        weightedScore: weightedScore
+                    });
+                });
+                
+                results[opt.id].weightedScore = totalWeightedScore;
+                results[opt.id].totalScore = (totalWeightedScore / (totalWeight * 10)) * 100;
+            });
+            
+            return results;
+        }
+        
+        // 显示通知
+        function showNotification(message, isError = false) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // 渲染结果
+        function renderResults() {
+            document.getElementById('loadingResults').style.display = 'block';
+            
+            setTimeout(() => {
+                try {
+                    decisionResults = calculateWeightedScores();
+                    const finalDecision = document.getElementById('final-decision');
+                    
+                    // 显示并更新柱状图
+                    document.getElementById('bar-chart-container').style.display = 'block';
+                    if (!barChart) {
+                        initBarChart();
+                    }
+                    updateBarChart();
+                    
+                    let highestScore = 0;
+                    let bestOption = null;
+                    
+                    options.forEach(opt => {
+                        const result = decisionResults[opt.id];
+                        if (result.totalScore > highestScore) {
+                            highestScore = result.totalScore;
+                            bestOption = opt;
+                        }
+                    });
+                    
+                    if (bestOption) {
+                        const bestResult = decisionResults[bestOption.id];
+                        const percentage = bestResult.totalScore.toFixed(1);
+                        
+                        let suggestion = '';
+                        let explanation = '';
+                        
+                        switch(bestOption.id) {
+                            case 'husband':
+                                suggestion = '建议回男方家过年';
+                                explanation = '基于科学计算，回男方家过年的综合评分最高。这可能是因为男方家庭在交通便利、父母健康等方面更具优势。';
+                                break;
+                            case 'wife':
+                                suggestion = '建议回女方家过年';
+                                explanation = '基于科学计算，回女方家过年的综合评分最高。这可能是因为女方家庭在交通便利、父母健康等方面更具优势。';
+                                break;
+                            case 'separate':
+                                suggestion = '建议各自回家过年';
+                                explanation = '基于科学计算，各自回家过年的综合评分最高。这可能是因为双方家庭都有重要活动，或交通等因素使得这一方案更合理。';
+                                break;
+                            case 'alternative':
+                                suggestion = '建议选择创新方案';
+                                explanation = '基于科学计算，接父母到工作地或旅游过年的综合评分最高。这可能是一种平衡双方需求的创新解决方案。';
+                                break;
+                        }
+                        
+                        finalDecision.innerHTML = `
+                            <h2><i class="fas fa-trophy"></i> 科学决策建议</h2>
+                            <div class="decision-text">${suggestion}</div>
+                            <p style="font-size: 1rem; margin: 15px 0;">综合评分：${percentage}分（满分100分）</p>
+                            <p style="font-size: 0.95rem;">${explanation}</p>
+                            <div style="margin-top: 20px; padding: 15px; background: rgba(255, 255, 255, 0.3); border-radius: 10px;">
+                                <p style="font-size: 0.9rem; color: #666;"><i class="fas fa-lightbulb"></i> <strong>温馨提示：</strong>此建议基于您的评分计算得出，仅供参考。最终决策请结合实际情况和家庭沟通结果。</p>
+                            </div>
+                        `;
+                        
+                        setTimeout(() => {
+                            finalDecision.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 100);
+                    }
+                    
+                    document.getElementById('loadingResults').style.display = 'none';
+                    
+                } catch (error) {
+                    console.error('计算错误:', error);
+                    showNotification('计算过程中出现错误，请重试', true);
+                    document.getElementById('loadingResults').style.display = 'none';
+                }
+            }, 600);
+        }
+        
+        // 重置所有数据
+        function resetData() {
+            if (confirm('确定要重置所有评分吗？这将清除所有评分设置。')) {
+                initializeData();
+                renderMobileScoring();
+                renderDesktopScoringTable();
+                updateRadarChart();
+                
+                document.getElementById('bar-chart-container').style.display = 'none';
+                
+                document.getElementById('final-decision').innerHTML = `
+                    <h2><i class="fas fa-trophy"></i> 科学决策建议</h2>
+                    <p style="font-size: 1rem;">请完成上方所有选项的评分，然后点击"计算决策结果"按钮</p>
+                `;
+                
+                showNotification('所有评分已重置');
+            }
+        }
+        
+        // 初始化应用
+        function initApp() {
+            initializeData();
+            renderMobileScoring();
+            renderDesktopScoringTable();
+            initRadarChart();
+            
+            document.getElementById('calculate-btn').addEventListener('click', renderResults);
+            document.getElementById('reset-btn').addEventListener('click', resetData);
+            
+            document.getElementById('loadingResults').style.display = 'none';
+            
+            document.addEventListener('touchstart', function(event) {
+                if (event.touches.length > 1) {
+                    event.preventDefault();
+                }
+            }, { passive: false });
+            
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(event) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        }
+        
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        window.addEventListener('resize', function() {
+            if (radarChart) {
+                radarChart.resize();
+            }
+            if (barChart) {
+                barChart.resize();
+            }
+        });
+    </script>
+</body>
+</html>
